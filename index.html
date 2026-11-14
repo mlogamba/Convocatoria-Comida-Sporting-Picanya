@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comida de equipo · Veteranos Picanya</title>
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1f2a5a; --green:#3b9a2f; --green-d:#2c7523; --sand:#e6d6a4;
+  --paper:#f6f3ea; --ink:#1b1f33; --red:#b3392f; --line:#d9d3bf;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'Nunito Sans',system-ui,sans-serif;font-size:17px;line-height:1.45}
+.portada{background:var(--navy);color:#fff;text-align:center;padding:36px 20px 44px}
+.escudo{width:168px;height:208px;margin:0 auto 22px;background:#fff;border-radius:50% 50% 46% 46%/42% 42% 58% 58%;border:6px solid var(--sand);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.escudo img{width:88%;height:88%;object-fit:contain}
+h1{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:clamp(2rem,8vw,3.2rem);line-height:1.05;margin:0 0 10px;color:var(--sand)}
+.portada p{margin:4px 0;font-size:1.05rem}
+.datos{display:inline-block;margin-top:14px;padding:8px 18px;border:2px solid var(--sand);border-radius:999px;font-weight:800}
+main{max-width:640px;margin:0 auto;padding:22px 14px 60px}
+.intro{margin:0 0 16px;font-weight:600}
+.resumen{display:flex;gap:10px;margin-bottom:18px}
+.resumen div{flex:1;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 6px;text-align:center}
+.resumen b{display:block;font-family:'Alfa Slab One',serif;font-weight:400;font-size:1.9rem;line-height:1.1}
+.resumen span{font-size:.85rem}
+.resumen .si b{color:var(--green-d)} .resumen .no b{color:var(--red)} .resumen .pend b{color:var(--navy)}
+#aviso{display:none;background:#fff3cd;border:2px solid #e0b93c;border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.95rem}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;justify-content:space-between;background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:8px;transition:border-color .2s,background .2s}
+li.si{border-color:var(--green);background:#eef7ec}
+li.no{border-color:#d9a5a0;background:#faeeed}
+.nombre{font-weight:800;font-size:.95rem;min-width:0;overflow-wrap:anywhere}
+.botones{display:flex;gap:6px;flex-shrink:0}
+button{font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;border-radius:8px;border:2px solid var(--navy);background:#fff;color:var(--navy);padding:8px 12px;min-height:44px}
+button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+button.voy[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+button.novoy[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+footer{text-align:center;font-size:.85rem;color:#5b5f73;margin-top:18px}
+@media(max-width:420px){li{flex-direction:column;align-items:stretch}.botones button{flex:1}}
+</style>
+</head>
+<body>
+
+<header class="portada">
+  <div class="escudo"><img src="logo.png" alt="Escudo Veteranos Picanya"></div>
+  <h1>Comida de equipo</h1>
+  <p>Veteranos Sporting de Picanya</p>
+  <div class="datos" id="datos"></div>
+</header>
+
+<main>
+  <p class="intro">Busca tu nombre y marca si vienes o no. Puedes cambiar tu respuesta cuando quieras.</p>
+  <div id="aviso"></div>
+  <div class="resumen" aria-live="polite">
+    <div class="si"><b id="nSi">0</b><span>vienen</span></div>
+    <div class="no"><b id="nNo">0</b><span>no vienen</span></div>
+    <div class="pend"><b id="nPend">0</b><span>sin responder</span></div>
+  </div>
+  <ul id="lista"></ul>
+  <footer id="estado">Conectando…</footer>
+</main>
+
+<script>
+/* ====== CONFIGURACIÓN (edita estas líneas) ====== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbx7wNULLtAZEb_SRJPxzocvTbcSXpcRUSWhpi0KY7s9jmxlYZrgJ7geOBonYuIg2Qy58g/exec';
+const DATOS_COMIDA = 'Fecha y lugar por confirmar';
+/* ================================================ */
+
+const JUGADORES = [
+"ALCAIDE HERRERO, NICOLÁS","AMUTIO CERDÁ, ANGEL","BERMEJO LAGUNA, ALEJANDRO","BONDIA PARREÑO, JONATHAN",
+"CEACERO MARCO, FRANCISCO JOSE","DE FEZ CASTRO, ISRAEL","GAMBARDELLA, MARCELLO","GARCIA JUAN, ADRIAN",
+"GARCIA MARCOS, JUAN P","JIMENEZ MORALES, IVAN","JUMBO SEDAMANOS, MIGUEL ANTONIO","MARTÍNEZ MARÍN, ISMAEL DAVID",
+"MOLERO MARTINEZ, VICENTE","NODAL PUERTA, CARLOS","PEDRERO LOPEZ, DAVID","SAEZ MARTINEZ, JOSE MANUEL",
+"VAYA ESPERT, RICARDO","VIA KHAY, NABIL ALBERT","YUSTE MÁNEZ, ANDRES","YUSTE MAÑEZ, JORGE I",
+"GOSSMANN FIGUEROA, JOSUE DAVID","SANCHEZ LOAYZA, KEVIN FRANCO","VACA RUALES, ANGEL ISAAC",
+"OSES GONZALEZ, LEONARDO JOSE","LASSO RUALES, JORGE ANTONIO","MARCOS MUÑOZ, ADRIAN",
+"CRUZ GUZMAN, KENNY ESTUARDO","VITAR MARTINEZ, JUAN CARLOS"
+];
+
+const $ = id => document.getElementById(id);
+let respuestas = {};          // nombre -> 'si' | 'no'
+const enviando = new Set();   // nombres con cambios aún sin confirmar
+const configurado = !API_URL.startsWith('PEGA_');
+
+$('datos').textContent = DATOS_COMIDA;
+
+function aviso(txt){ const a=$('aviso'); a.textContent=txt; a.style.display=txt?'block':'none'; }
+
+function pintar(){
+  const ul = $('lista'); ul.textContent='';
+  let si=0, no=0;
+  JUGADORES.forEach(n=>{
+    const r = respuestas[n] || '';
+    if(r==='si') si++; else if(r==='no') no++;
+    const li = document.createElement('li'); li.className = r;
+    const nom = document.createElement('span'); nom.className='nombre'; nom.textContent=n;
+    const bt = document.createElement('div'); bt.className='botones';
+    bt.append(boton(n,'si','Voy','voy'), boton(n,'no','No voy','novoy'));
+    li.append(nom, bt); ul.append(li);
+  });
+  $('nSi').textContent=si; $('nNo').textContent=no; $('nPend').textContent=JUGADORES.length-si-no;
+}
+
+function boton(nombre, valor, texto, clase){
+  const b = document.createElement('button');
+  b.className = clase; b.textContent = texto;
+  b.setAttribute('aria-pressed', respuestas[nombre]===valor);
+  b.setAttribute('aria-label', texto + ': ' + nombre);
+  b.onclick = () => responder(nombre, valor);
+  return b;
+}
+
+async function responder(nombre, valor){
+  if(!configurado){ aviso('Falta configurar la URL de Google Apps Script en index.html.'); return; }
+  const nuevo = respuestas[nombre]===valor ? '' : valor;   // pulsar de nuevo = quitar respuesta
+  if(nuevo) respuestas[nombre]=nuevo; else delete respuestas[nombre];
+  enviando.add(nombre); pintar();
+  try{
+    const r = await fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body: JSON.stringify({jugador:nombre, respuesta:nuevo})});
+    const j = await r.json();
+    if(!j.ok) throw new Error(j.error||'error');
+    respuestas = j.data;
+    aviso('');
+  }catch(e){
+    aviso('No se pudo guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo.');
+    await cargar(true);
+  }finally{
+    enviando.delete(nombre); pintar();
+  }
+}
+
+async function cargar(forzar){
+  if(!configurado) return;
+  try{
+    const r = await fetch(API_URL, {cache:'no-store'});
+    const j = await r.json();
+    if(!j.ok) throw new Error();
+    if(enviando.size===0 || forzar) respuestas = j.data;
+    pintar();
+    $('estado').textContent = 'Actualizado a las ' + new Date().toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }catch(e){
+    $('estado').textContent = 'Sin conexión. Reintentando…';
+  }
+}
+
+pintar();
+if(!configurado){
+  aviso('Falta configurar la URL de Google Apps Script en index.html (variable API_URL).');
+  $('estado').textContent = 'Modo sin conexión';
+}else{
+  cargar();
+  setInterval(()=>{ if(!document.hidden) cargar(); }, 4000);
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) cargar(); });
+}
+</script>
+</body>
+</html>
