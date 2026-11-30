@@ -20,7 +20,14 @@ body{margin:0;background:var(--paper);color:var(--ink);font-family:'Nunito Sans'
 .escudo img{width:88%;height:88%;object-fit:contain}
 h1{font-family:'Alfa Slab One',Georgia,serif;font-weight:400;font-size:clamp(2rem,8vw,3.2rem);line-height:1.05;margin:0 0 10px;color:var(--sand)}
 .portada p{margin:4px 0;font-size:1.05rem}
-.datos{display:inline-block;margin-top:14px;padding:8px 18px;border:2px solid var(--sand);border-radius:999px;font-weight:800}
+.evento{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:16px}
+.datos{display:inline-block;padding:8px 18px;border:2px solid var(--sand);border-radius:999px;font-weight:800}
+.lugar{font-weight:800;font-size:1.1rem;color:var(--sand);margin:2px 0 0}
+.btn-maps{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;min-height:44px;border-radius:10px;background:var(--sand);color:var(--navy);font-weight:800;font-size:.95rem;text-decoration:none;border:2px solid var(--sand);transition:background .15s,border-color .15s,transform .1s}
+.btn-maps:hover{background:#fff;border-color:#fff}
+.btn-maps:active{transform:scale(.98)}
+.btn-maps:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.btn-maps svg{width:18px;height:18px;flex-shrink:0}
 main{max-width:640px;margin:0 auto;padding:22px 14px 60px}
 .intro{margin:0 0 16px;font-weight:600}
 .resumen{display:flex;gap:10px;margin-bottom:18px}
@@ -49,7 +56,14 @@ footer{text-align:center;font-size:.85rem;color:#5b5f73;margin-top:18px}
   <div class="escudo"><img src="logo.png" alt="Escudo Veteranos Picanya"></div>
   <h1>Comida de equipo</h1>
   <p>Veteranos Sporting de Picanya</p>
-  <div class="datos" id="datos"></div>
+  <div class="evento">
+    <div class="datos" id="datos"></div>
+    <p class="lugar" id="lugar"></p>
+    <a class="btn-maps" id="btnMaps" href="https://maps.app.goo.gl/bjdRrvV4uSdzsGpU6?g_st=aw" target="_blank" rel="noopener noreferrer">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.71 11.29l-9-9a1 1 0 0 0-1.42 0l-9 9a1 1 0 0 0 0 1.42l9 9a1 1 0 0 0 1.42 0l9-9a1 1 0 0 0 0-1.42zM14 14.5V12h-4v3H8v-4a1 1 0 0 1 1-1h5V7.5l3.5 3.5-3.5 3.5z"/></svg>
+      <span>Cómo llegar · Google Maps</span>
+    </a>
+  </div>
 </header>
 
 <main>
@@ -67,7 +81,9 @@ footer{text-align:center;font-size:.85rem;color:#5b5f73;margin-top:18px}
 <script>
 /* ====== CONFIGURACIÓN (edita estas líneas) ====== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbx7wNULLtAZEb_SRJPxzocvTbcSXpcRUSWhpi0KY7s9jmxlYZrgJ7geOBonYuIg2Qy58g/exec';
-const DATOS_COMIDA = 'Viernes 04 de Diciembre 2026 - lugar y hora por confirmar';
+const DATOS_COMIDA = 'Viernes 04 de Diciembre 2026 · 14:00 horas';
+const LUGAR_COMIDA = 'Club de Tenis de Valencia';
+const MAPS_URL = 'https://maps.app.goo.gl/bjdRrvV4uSdzsGpU6?g_st=aw';
 /* ================================================ */
 
 const JUGADORES = [
@@ -87,6 +103,8 @@ const enviando = new Set();   // nombres con cambios aún sin confirmar
 const configurado = !API_URL.startsWith('PEGA_');
 
 $('datos').textContent = DATOS_COMIDA;
+$('lugar').textContent = '📍 ' + LUGAR_COMIDA;
+$('btnMaps').href = MAPS_URL;
 
 function aviso(txt){ const a=$('aviso'); a.textContent=txt; a.style.display=txt?'block':'none'; }
 
