@@ -7,6 +7,7 @@
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js" defer></script>
 <style>
 :root{
   --navy:#1f2a5a; --green:#3b9a2f; --green-d:#2c7523; --sand:#e6d6a4;
@@ -46,8 +47,26 @@ button{font:inherit;font-weight:800;font-size:.9rem;cursor:pointer;border-radius
 button:focus-visible{outline:3px solid var(--green);outline-offset:2px}
 button.voy[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
 button.novoy[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.barra-acciones{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.filtros{display:flex;flex-wrap:wrap;gap:6px}
+.filtro{font-size:.85rem;padding:8px 12px;border-radius:999px;border:2px solid var(--line);background:#fff;color:var(--ink)}
+.filtro[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn-pdf{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--navy);border-color:var(--navy);color:#fff;font-size:.88rem;padding:8px 14px}
+.btn-pdf:hover{background:#2a3875;border-color:#2a3875}
+.btn-pdf svg{width:17px;height:17px;flex-shrink:0}
+.vacio{display:block;text-align:center;padding:20px 14px;background:#fff;border:2px dashed var(--line);border-radius:10px;color:#5b5f73;font-weight:600}
 footer{text-align:center;font-size:.85rem;color:#5b5f73;margin-top:18px}
+@media(max-width:520px){.barra-acciones{flex-direction:column;align-items:stretch}.btn-pdf{width:100%}}
 @media(max-width:420px){li{flex-direction:column;align-items:stretch}.botones button{flex:1}}
+@media print{
+  body{background:#fff;color:#000}
+  .portada{background:#fff;color:#000;padding:10px 0 16px;border-bottom:2px solid #000}
+  .escudo,.btn-maps,.intro,#aviso,.barra-acciones,.botones,footer{display:none!important}
+  h1,.lugar{color:#000}
+  .datos{border-color:#000}
+  li:not(.si){display:none!important}
+  li.si{border:1px solid #ccc;background:#fff;page-break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -74,6 +93,18 @@ footer{text-align:center;font-size:.85rem;color:#5b5f73;margin-top:18px}
     <div class="no"><b id="nNo">0</b><span>no vienen</span></div>
     <div class="pend"><b id="nPend">0</b><span>sin responder</span></div>
   </div>
+  <div class="barra-acciones">
+    <div class="filtros" role="group" aria-label="Filtrar jugadores">
+      <button type="button" class="filtro" data-filtro="todos" aria-pressed="true">Todos</button>
+      <button type="button" class="filtro" data-filtro="si" aria-pressed="false">Vienen</button>
+      <button type="button" class="filtro" data-filtro="no" aria-pressed="false">No vienen</button>
+      <button type="button" class="filtro" data-filtro="pend" aria-pressed="false">Sin responder</button>
+    </div>
+    <button type="button" class="btn-pdf" id="btnPdf">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6zm1 7V3.5L18.5 7H15zm-3 9-4-4h2.5v-3h3v3H16l-4 4z"/></svg>
+      <span>Exportar PDF</span>
+    </button>
+  </div>
   <ul id="lista"></ul>
   <footer id="estado">Conectando…</footer>
 </main>
@@ -99,6 +130,7 @@ const JUGADORES = [
 
 const $ = id => document.getElementById(id);
 let respuestas = {};          // nombre -> 'si' | 'no'
+let filtro = 'todos';         // 'todos' | 'si' | 'no' | 'pend'
 const enviando = new Set();   // nombres con cambios aún sin confirmar
 const configurado = !API_URL.startsWith('PEGA_');
 
@@ -110,18 +142,97 @@ function aviso(txt){ const a=$('aviso'); a.textContent=txt; a.style.display=txt?
 
 function pintar(){
   const ul = $('lista'); ul.textContent='';
-  let si=0, no=0;
+  let si=0, no=0, visibles=0;
   JUGADORES.forEach(n=>{
     const r = respuestas[n] || '';
     if(r==='si') si++; else if(r==='no') no++;
+    const coincide = filtro==='todos' || (filtro==='pend' ? !r : r===filtro);
+    if(!coincide) return;
+    visibles++;
     const li = document.createElement('li'); li.className = r;
     const nom = document.createElement('span'); nom.className='nombre'; nom.textContent=n;
     const bt = document.createElement('div'); bt.className='botones';
     bt.append(boton(n,'si','Voy','voy'), boton(n,'no','No voy','novoy'));
     li.append(nom, bt); ul.append(li);
   });
+  if(visibles===0){
+    const vacio = document.createElement('li');
+    vacio.className = 'vacio';
+    vacio.textContent = 'No hay jugadores en esta categoría.';
+    ul.append(vacio);
+  }
   $('nSi').textContent=si; $('nNo').textContent=no; $('nPend').textContent=JUGADORES.length-si-no;
 }
+
+document.querySelectorAll('.filtro').forEach(btn => {
+  btn.onclick = () => {
+    filtro = btn.dataset.filtro;
+    document.querySelectorAll('.filtro').forEach(b => b.setAttribute('aria-pressed', b === btn));
+    pintar();
+  };
+});
+
+function exportarPDF(){
+  const asistentes = JUGADORES.filter(n => respuestas[n] === 'si');
+  if(!asistentes.length){
+    aviso('Todavía no hay jugadores confirmados ("Voy") para exportar a PDF.');
+    return;
+  }
+  aviso('');
+  if(!window.jspdf || !window.jspdf.jsPDF){
+    window.print();
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const margen = 16;
+  let y = 20;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(18);
+  doc.setTextColor(31, 42, 90);
+  doc.text('Comida de equipo - Veteranos Sporting de Picanya', margen, y);
+  y += 8;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(50, 50, 50);
+  doc.text(DATOS_COMIDA, margen, y);
+  y += 6;
+  doc.text('Lugar: ' + LUGAR_COMIDA, margen, y);
+  y += 8;
+
+  doc.setDrawColor(217, 211, 191);
+  doc.line(margen, y, 210 - margen, y);
+  y += 8;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.setTextColor(44, 117, 35);
+  doc.text('Lista de participantes confirmados (' + asistentes.length + ' de ' + JUGADORES.length + ')', margen, y);
+  y += 9;
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(27, 31, 51);
+  asistentes.forEach((nombre, i) => {
+    if(y > 275){
+      doc.addPage();
+      y = 20;
+    }
+    doc.text((i + 1) + '. ' + nombre, margen + 2, y);
+    y += 7;
+  });
+
+  y += 4;
+  if(y > 282){ doc.addPage(); y = 20; }
+  doc.setFontSize(9);
+  doc.setTextColor(120, 120, 120);
+  doc.text('Generado el ' + new Date().toLocaleString('es-ES'), margen, y);
+
+  doc.save('Participantes_Comida_Picanya.pdf');
+}
+$('btnPdf').onclick = exportarPDF;
 
 function boton(nombre, valor, texto, clase){
   const b = document.createElement('button');
